@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Roboto, Arial;
+        }
+
+        .container {
+            text-align: center;
+            border: 2px solid #ddd;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        #field {
+            padding: 12px 15px;
+            width: 300px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #field:focus {
+            border-color: #007bff;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+            min-height: 27px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <input id="field" placeholder="Введите город и нажмите Enter">
+        <div id="message"></div>
+    </div>
+    <script>
+        let field = document.querySelector('#field');
+        let message = document.querySelector('#message');
+
+        let cities = [];
+
+        field.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                let city = this.value.trim().toLowerCase();
+                this.value = '';
+
+                if (city === '') return;
+
+                if (cities.length === 0) {
+                    cities.push(city);
+                    message.textContent = 'Город принят! Следующему на букву: ' + getRequiredLetter(city).toUpperCase();
+                } else {
+                    let lastCity = cities[cities.length - 1];
+                    let requiredLetter = getRequiredLetter(lastCity);
+
+                    if (cities.includes(city)) {
+                        message.textContent = 'Ошибка! Город ' + city + ' уже был.';
+                    } else if (city[0] !== requiredLetter) {
+                        message.textContent = 'Ошибка! Нужно назвать город на букву ' + requiredLetter.toUpperCase();
+                    } else {
+                        cities.push(city);
+                        message.textContent = 'Принято! Следующему на букву: ' + getRequiredLetter(city).toUpperCase();
+                    }
+                }
+            }
+        });
+        function getRequiredLetter(city) {
+            let lastLetter = city.slice(-1);
+
+            if (['ь', 'ы', 'ъ'].includes(lastLetter)) {
+                return city.slice(-2, -1);
+            }
+
+            return lastLetter;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Roboto, Arial;
+        }
+
+        .container {
+            text-align: center;
+            border: 2px solid #ddd;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        #field {
+            padding: 12px 15px;
+            width: 300px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #field:focus {
+            border-color: #007bff;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h3>Игра в города против Робота</h3>
+        <input id="field" placeholder="Введите город и нажмите Enter">
+        <div id="message">Введите первый город, чтобы начать игру.</div>
+    </div>
+    <script>
+        let field = document.querySelector('#field');
+        let message = document.querySelector('#message');
+        let allCities = [
+            'кызыл', 'абакан', 'астрахань', 'архангельск', 'белгород', 'брянск', 'владивосток',
+            'волгоград', 'воронеж', 'грозный', 'екатеринбург', 'елабуга', 'железноводск',
+            'златоуст', 'иваново', 'ижевск', 'иркутск', 'казань', 'калуга', 'кемерово',
+            'киров', 'кострома', 'краснодар', 'красноярск', 'курск', 'липецк', 'магнитогорск',
+            'махачкала', 'москва', 'мурманск', 'нальчик', 'нижний новгород', 'новокузнецк',
+            'новосибирск', 'омск', 'орел', 'оренбург', 'пенза', 'пермь', 'псков',
+            'ростов-на-дону', 'рязань', 'самара', 'санкт-петербург', 'саранск', 'саратов',
+            'севастополь', 'симферополь', 'смоленск', 'сочи', 'ставрополь', 'сургут',
+            'сыктывкар', 'тамбов', 'тверь', 'тольятти', 'томск', 'тула', 'тюмень',
+            'улан-удэ', 'ульяновск', 'уфа', 'хабаровск', 'чебоксары', 'челябинск',
+            'череповец', 'чита', 'элиста', 'южно-сахалинск', 'якутск', 'ярославль'
+        ];
+        let usedCities = [];
+
+        field.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                let city = this.value.trim().toLowerCase();
+                this.value = '';
+
+                if (!allCities.includes(city)) {
+                    message.textContent = 'Я не знаю такого города. Попробуй другой!';
+                    return;
+                }
+
+                if (usedCities.includes(city)) {
+                    message.textContent = 'Город ' + city.toUpperCase() + ' уже был в игре.';
+                    return;
+                }
+
+                if (usedCities.length > 0) {
+                    let lastCity = usedCities[usedCities.length - 1];
+                    let requiredLetter = getRequiredLetter(lastCity);
+                    if (city[0] !== requiredLetter) {
+                        message.textContent = 'Ошибка! Тебе нужно назвать город на букву ' + requiredLetter.toUpperCase();
+                        return;
+                    }
+                }
+
+                usedCities.push(city);
+
+                robotMove(city);
+            }
+        });
+
+        function robotMove(playerCity) {
+            let requiredLetter = getRequiredLetter(playerCity);
+
+            let foundCity = allCities.find(c => c[0] === requiredLetter && !usedCities.includes(c));
+
+            if (foundCity) {
+                usedCities.push(foundCity);
+                let nextLetter = getRequiredLetter(foundCity);
+                message.innerHTML = `Я называю: <b>${foundCity.toUpperCase()}</b>.<br>Твой ход на букву <b>${nextLetter.toUpperCase()}</b>`;
+            } else {
+                message.textContent = 'Я не знаю больше городов на эту букву... Ты победил!';
+                field.disabled = true;
+            }
+        }
+
+        function getRequiredLetter(city) {
+            let lastLetter = city.slice(-1);
+            if (['ь', 'ы', 'ъ'].includes(lastLetter)) {
+                return city.slice(-2, -1);
+            }
+            return lastLetter;
+        }
+    </script>
+</body>
+
+</html>
